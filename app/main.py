@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.routers import webhook
+from app.routers import webhook, admin, reminders
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -17,12 +17,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Routers
 app.include_router(webhook.router)
+app.include_router(admin.router)
+app.include_router(reminders.router)
 
 
 @app.get("/")
 async def root():
-    return {"message": f"{settings.APP_NAME} is running!", "status": "ok"}
+    return {"message": f"{settings.APP_NAME} is running! 🚀", "status": "ok"}
 
 
 @app.get("/health")
