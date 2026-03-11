@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from app.database import get_db
-from app.services.reminder_service import get_user_reminders, create_reminder
+from app.services.reminder_service import build_reminder_confirmation, create_reminder, get_user_reminders
 from datetime import datetime
 
 router = APIRouter(prefix="/reminders", tags=["Reminders"])
@@ -17,7 +17,7 @@ class ReminderCreate(BaseModel):
 @router.post("")
 def add_reminder(data: ReminderCreate, db: Session = Depends(get_db)):
     reminder = create_reminder(db, data.user_id, data.text, data.reminder_time)
-    return {"id": reminder.id, "status": "created"}
+    return {"id": reminder.id, "status": "created", "message": build_reminder_confirmation(reminder)}
 
 
 @router.get("/{user_id}")

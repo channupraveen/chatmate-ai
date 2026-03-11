@@ -1,15 +1,19 @@
 import os
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable
-from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
 
 def generate_resume_pdf(resume_data: dict, output_path: str) -> str:
     """Generate a PDF resume and return the file path."""
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    try:
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+        from reportlab.lib.units import inch
+        from reportlab.lib import colors
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable
+        from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    except ImportError:
+        raise RuntimeError("reportlab is not installed. Run: pip install reportlab")
+
+    os.makedirs(os.path.dirname(output_path) if os.path.dirname(output_path) else ".", exist_ok=True)
 
     doc = SimpleDocTemplate(output_path, pagesize=A4,
                             rightMargin=0.75*inch, leftMargin=0.75*inch,
@@ -18,16 +22,13 @@ def generate_resume_pdf(resume_data: dict, output_path: str) -> str:
     styles = getSampleStyleSheet()
     story = []
 
-    # Name
     name_style = ParagraphStyle("Name", fontSize=22, alignment=TA_CENTER,
                                  textColor=colors.HexColor("#1a1a2e"), spaceAfter=4, fontName="Helvetica-Bold")
     story.append(Paragraph(resume_data.get("name", "Your Name"), name_style))
 
-    # Contact
     contact_style = ParagraphStyle("Contact", fontSize=10, alignment=TA_CENTER,
                                     textColor=colors.grey, spaceAfter=12)
-    contact = resume_data.get("contact", "")
-    story.append(Paragraph(contact, contact_style))
+    story.append(Paragraph(resume_data.get("contact", ""), contact_style))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#1a1a2e")))
     story.append(Spacer(1, 8))
 
@@ -41,9 +42,9 @@ def generate_resume_pdf(resume_data: dict, output_path: str) -> str:
         story.append(Spacer(1, 4))
         if isinstance(content, list):
             for item in content:
-                story.append(Paragraph(f"• {item}", body_style))
+                story.append(Paragraph(f"- {item}", body_style))
         else:
-            story.append(Paragraph(content, body_style))
+            story.append(Paragraph(str(content), body_style))
         story.append(Spacer(1, 6))
 
     if resume_data.get("summary"):

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+from app.config import settings
 from app.database import get_db
 from app.models import User, Conversation, Reminder
 
@@ -20,7 +21,7 @@ def get_stats(db: Session = Depends(get_db)):
 
 @router.get("/users")
 def get_users(db: Session = Depends(get_db)):
-    users = db.query(User).order_by(User.created_at.desc()).limit(50).all()
+    users = db.query(User).order_by(User.created_at.desc()).limit(settings.ADMIN_PAGE_SIZE).all()
     return [
         {
             "id": u.id,
@@ -37,7 +38,7 @@ def get_users(db: Session = Depends(get_db)):
 def get_conversations(user_id: int, db: Session = Depends(get_db)):
     convos = db.query(Conversation).filter(
         Conversation.user_id == user_id
-    ).order_by(Conversation.timestamp.desc()).limit(20).all()
+    ).order_by(Conversation.timestamp.desc()).limit(settings.ADMIN_PAGE_SIZE).all()
     return [
         {
             "message": c.message,
@@ -50,7 +51,7 @@ def get_conversations(user_id: int, db: Session = Depends(get_db)):
 
 @router.get("/reminders")
 def get_reminders(db: Session = Depends(get_db)):
-    reminders = db.query(Reminder).order_by(Reminder.reminder_time).limit(50).all()
+    reminders = db.query(Reminder).order_by(Reminder.reminder_time).limit(settings.ADMIN_PAGE_SIZE).all()
     return [
         {
             "id": r.id,

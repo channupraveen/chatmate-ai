@@ -7,7 +7,7 @@ def get_or_create_user(db: Session, phone_number: str) -> User:
     if not user:
         user = User(phone_number=phone_number)
         db.add(user)
-        db.commit()
+        db.flush()
         db.refresh(user)
     return user
 
@@ -15,7 +15,6 @@ def get_or_create_user(db: Session, phone_number: str) -> User:
 def update_user_name(db: Session, phone_number: str, name: str):
     user = get_or_create_user(db, phone_number)
     user.name = name
-    db.commit()
 
 
 def save_memory(db: Session, user_id: int, key: str, value: str):
@@ -28,7 +27,7 @@ def save_memory(db: Session, user_id: int, key: str, value: str):
     else:
         memory = UserMemory(user_id=user_id, key=key, value=value)
         db.add(memory)
-    db.commit()
+    db.flush()
 
 
 def get_memory(db: Session, user_id: int) -> dict:
@@ -40,4 +39,3 @@ def increment_message_count(db: Session, user_id: int):
     user = db.query(User).filter(User.id == user_id).first()
     if user:
         user.daily_message_count += 1
-        db.commit()

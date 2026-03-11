@@ -5,7 +5,8 @@ from app.models import Conversation
 def save_conversation(db: Session, user_id: int, message: str, response: str):
     convo = Conversation(user_id=user_id, message=message, response=response)
     db.add(convo)
-    db.commit()
+    db.flush()
+    return convo
 
 
 def get_recent_conversations(db: Session, user_id: int, limit: int = 5):

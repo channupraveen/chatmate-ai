@@ -5,6 +5,12 @@ def detect_intent(message: str) -> str:
     """Detect what the user wants to do."""
     msg = message.lower().strip()
 
+    if re.search(r"what('?s| is) my name|mera naam kya|do you remember me", msg):
+        return "memory_recall"
+
+    if re.search(r"download .*resume|resume .*download|cv .*download|pdf resume", msg):
+        return "resume_download"
+
     # Memory store
     if re.search(r"my name is|mera naam|i am called", msg):
         return "memory_store"
